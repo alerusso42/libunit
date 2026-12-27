@@ -42,6 +42,10 @@ val: all
 	@echo -e $(DIV) $(TABS) "REAL-TESTS" $(TABS) "\n" $(DIV)
 	-$(MAKE) val -C real-tests
 
+gdb: all
+	-$(MAKE) gdb -C real-tests
+
+
 norm:
 	@norminette | grep "Error!" || echo ""
 	@norminette > /dev/null && echo -e "\033[32mNorminette OK\033[0m" || echo ""

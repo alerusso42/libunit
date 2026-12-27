@@ -388,8 +388,8 @@ LIBUNITconf_create()
 
 #the path to the .o to test. subdirectories are included, files named main.o or *test*.o are not.
 ; @obj:
-#OPTIONAL:the path to the includes of the .o
-; @inc:/usr/lib/SDL2/
+#OPTIONAL:the path to the include of the .o
+; @inc:/usr/lib/SDL2/SDL2.h
 #OPTIONAL:true if the output compare is needed. .output files are generated (default: false)
 ; @output:true
 #OPTIONAL:true if you want to personalize tests (default: false)
@@ -764,6 +764,8 @@ LIBUNITcreate_makefile()
 	local	files
 	local	tests
 	local	includes
+	local	obj_rule
+	local	ifs
 
 	files="SRC = main.c"
 	includes="-I ${G_CONF_INC} -I ./"
@@ -774,12 +776,19 @@ LIBUNITcreate_makefile()
 		files="$files"'\
 	$(addprefix '"$module"'/, $(shell ls '"$module"' | grep '\''\.c'\'' | grep -v '"$G_TEMPLATE_NAME"'))'
 	done
+	ifs="$IFS"
+	IFS=" 	"
+	obj_rule="PROJ_OBJ = "
+	for obj in ${G_CONF_OBJ[@]};do
+		obj_rule="$obj_rule ../$obj"
+	done
+	IFS="$ifs"
 	cat > "$G_MAKEFILE" << EOF
 ${files}
 NAME = test.out
 LIBUNIT = ../libunit.a
 PROJ_INC_DIR = ${includes}
-PROJ_OBJ = ../${G_CONF_OBJ}
+${obj_rule}
 OBJ = \$(SRC:.c=.o)
 COMP = gcc -g -Wall -Werror -Wextra
 
@@ -807,7 +816,11 @@ test: all
 	./\$(NAME)
 
 val: all
-	valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --child-silent-after-fork=yes --trace-children=no --track-fds=yes  -s ./\$(NAME)
+	valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --trace-children=yes --track-fds=yes  --quiet -s ./\$(NAME)
+# 	valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --child-silent-after-fork=yes --trace-children=no --track-fds=yes  -s ./\$(NAME)
+
+gdb: all
+	gdb ./test.out --quiet
 
 .PHONY: all clean fclean re test
 .SILENT:
@@ -818,8 +831,13 @@ LIBUNITcreate_header()
 {
 	local	header42
 	local	files
+	local	inc
 
 	header42="$(LIBUNITutils_42header $G_HEADER_NAME)"
+	inc="# include \"../$G_CONF_INC\""
+	if test "$G_CONF_INC" = "empty"; then
+		inc=""
+	fi
 	files="$(LIBUNITutils_foreach_test LIBUNITformat_header)"
 	cat > "$G_HEADER" << EOF
 ${header42}
@@ -828,6 +846,7 @@ ${header42}
 # define TESTS_H
 
 # include "../framework/libunit.h"
+${inc}
 
 ${files}
 

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   launch_test.c                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: alerusso <alessandro.russo.frc@gmail.co    +#+  +:+       +#+        */
+/*   By: alerusso42 <alerusso42@student.42.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/23 16:10:09 by alerusso          #+#    #+#             */
-/*   Updated: 2026/06/27 23:24:41 by alerusso         ###   ########.fr       */
+/*   Updated: 2026/12/27 22:04:12 by alerusso42       ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,9 +63,10 @@ int	launch_tests(t_test_list *list, char *func_name)
  */
 int	fork_test(t_test_list *list, t_test_node *curr)
 {
-	int	pid;
-	int	status;
-	int	fds[2];
+	int			pid;
+	int			status;
+	int			fds[2];
+	static int	test;
 
 	if (pipe(fds) == -1)
 		error(list, "pipe failed\n");
@@ -75,7 +76,7 @@ int	fork_test(t_test_list *list, t_test_node *curr)
 		error(list, "fork failed\n");
 	else if (pid == 0)
 	{
-		alarm(1);
+		// alarm(1);
 		dup2(fds[1], 1);
 		dup2(fds[1], 2);
 		close(fds[1]);
@@ -85,8 +86,8 @@ int	fork_test(t_test_list *list, t_test_node *curr)
 	}
 	close(fds[1]);
 	curr->fd_error = fds[0];
-	wait(&curr->status);
-	return (0);
+	test++;
+	return (wait(&curr->status), 0);
 }
 
 void	print_result(int succeded, int total)

@@ -7,7 +7,7 @@ SRC = main.c \
 		$(addprefix printf/, $(shell ls printf | grep '\.c')) \
 		$(addprefix signals/, $(shell ls signals | grep '\.c'))
 OBJ = $(SRC:.c=.o)
-COMP = cc -g -Wall -Werror -Wextra
+COMP = gcc -g -Wall -Werror -Wextra
 
 all: $(NAME)
 	

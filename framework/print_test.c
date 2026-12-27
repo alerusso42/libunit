@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   print_test.c                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: alerusso <alessandro.russo.frc@gmail.co    +#+  +:+       +#+        */
+/*   By: alerusso42 <alerusso42@student.42.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/23 16:34:17 by alerusso          #+#    #+#             */
-/*   Updated: 2026/06/06 13:46:59 by alerusso         ###   ########.fr       */
+/*   Updated: 2026/12/27 21:27:08 by alerusso42       ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,10 +17,15 @@ void	print_signals(int sig);
 //[test_function]: [test_name] : [status]
 void	print_test(t_test_node *node, char *func_name)
 {
+	static int	test_id;
+
 	write(1, func_name, strlen(func_name));
+	write(1, "{", 1);
+	ft_putnbr(test_id++);
+	write(1, "}", 1);
 	write(1, ": ", 2);
 	write(1, node->name, strlen(node->name));
-	write(1, " : ", 3);
+	write(1, ": ", 2);
 	if (node->sig == 0)
 	{
 		if (node->status == 0)
