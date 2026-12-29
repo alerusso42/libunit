@@ -5,8 +5,8 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: alerusso <alerusso@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/12/27 22:02:22 by alerusso            #+#    #+#           */
-/*   Updated: 2026/12/27 22:02:22 by alerusso         ###   ########.fr       */
+/*   Created: 2026/12/30 00:12:11 by alerusso            #+#    #+#           */
+/*   Updated: 2026/12/30 00:12:11 by alerusso         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,8 @@ int	main(void)
 	int	output;
 
 	output = 0;
+	output -= string_launcher();
+	output -= err_string_launcher();
 	output -= empty_launcher();
 	output -= err_empty_launcher();
 	if (output == 0)
